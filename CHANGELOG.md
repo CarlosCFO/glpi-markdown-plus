@@ -1,8 +1,27 @@
-0.1.0-dev
+# Changelog
 
-Added
+## 0.2.0-dev
 
-- Project fork
-- Project documentation
-- Architecture analysis
+### Added
+
+- Initial project documentation
+- Architecture documentation
+- Development guide
 - Manual test plan
+- Internal source tree
+- MarkdownEngine service
+- ParsedownAdapter service
+
+### Changed
+
+- Moved debug example to documentation
+- Prepared project for modular architecture
+
+---
+
+## 0.1.0-dev
+
+Initial fork.
+
+- Repository structure
+- Initial documentation
