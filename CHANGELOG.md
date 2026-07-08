@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0-dev
+
+### Added
+
+- Bootstrap service
+- Asset registration service
+- Initial modular architecture
+- Source tree organization
+
+### Changed
+
+- Reorganized source tree into Engine and Hooks
+- Plugin bootstrap now initialized through Core\Bootstrap
+
+---
+
 ## 0.2.0-dev
 
 ### Added
