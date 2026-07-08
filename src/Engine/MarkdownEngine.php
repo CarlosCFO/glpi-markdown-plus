@@ -8,18 +8,39 @@
  * ---------------------------------------------------------------------
  */
 
-namespace GlpiMarkdownPlus;
+namespace GlpiMarkdownPlus\Engine;
 
-require_once __DIR__ . '/ParsedownAdapter.php';
+use GlpiMarkdownPlus\Contracts\ParserInterface;
 
 class MarkdownEngine
 {
-    public static function render(string $markdown): string
+    /**
+     * Active parser.
+     */
+    private ParserInterface $parser;
+
+    /**
+     * Constructor.
+     */
+    public function __construct(ParserInterface $parser)
     {
-        return ParsedownAdapter::parse($markdown);
+        $this->parser = $parser;
     }
 
-    public static function format(string $html): string
+    /**
+     * Convert Markdown to HTML.
+     */
+    public function convert(string $markdown): string
+    {
+        $html = $this->parser->parse($markdown);
+
+        return $this->format($html);
+    }
+
+    /**
+     * Apply GLPI-specific HTML formatting.
+     */
+    private function format(string $html): string
     {
         $html = str_replace(
             '<table>',
@@ -51,19 +72,6 @@ class MarkdownEngine
             $html
         );
 
-        $html = str_replace(
-            '<p></p>',
-            '',
-            $html
-        );
-
-        return $html;
-    }
-
-    public static function convert(string $markdown): string
-    {
-        return self::format(
-            self::render($markdown)
-        );
+        return str_replace('<p></p>', '', $html);
     }
 }
