@@ -2,20 +2,26 @@
 /**
  * ---------------------------------------------------------------------
  *
- * Minimal Effort Markdown - GLPI Plugin
+ * GLPI Markdown Plus
  *
- * @copyright 2024 HellrazorX64
+ * Fork of "Minimal Effort Markdown" (MeMarkdown).
+ *
+ * @copyright 2024 HellrazorX64 (original MeMarkdown, MIT)
+ * @copyright 2025 Carlos Alberto Correa Filho - IPT.br (GLPI Markdown Plus)
  * @license   MIT
- * @homepage  https://github.com/hellrazorx64/memarkdown
+ * @homepage  https://github.com/CarlosCFO/glpi-markdown-plus
+ * @upstream  https://github.com/hellrazorx64/memarkdown
  *
  * ---------------------------------------------------------------------
  */
 
-define('PLUGIN_MEMARKDOWN_VERSION', '1.1.0');
+define('PLUGIN_MEMARKDOWN_VERSION', '0.4.0-dev');
 define('PLUGIN_MEMARKDOWN_MIN_GLPI', '10.0.0');
 define('PLUGIN_MEMARKDOWN_MAX_GLPI', '12.0.0');
-require_once __DIR__ . '/src/Core/Bootstrap.php';
-require_once __DIR__ . '/src/Hooks/Assets.php';
+
+// PSR-4 autoloader for the GlpiMarkdownPlus\ namespace (see src/autoload.php).
+// Registered at include time, before plugin_init_memarkdown() runs.
+require_once __DIR__ . '/src/autoload.php';
 
 /**
  * Init the hooks of the plugins - Needed
@@ -28,25 +34,8 @@ function plugin_init_memarkdown()
 
     $PLUGIN_HOOKS['csrf_compliant']['memarkdown'] = true;
     
-    // Add JavaScript and CSS with version detection
-    if (version_compare(GLPI_VERSION, '11.0.0', '>=')) {
-        // GLPI 11+ requires assets to be in public folder
-        $PLUGIN_HOOKS['add_css']['memarkdown'] = 'public/css/markdown.css';
-        $PLUGIN_HOOKS['add_javascript']['memarkdown'] = [
-            'public/js/markdown-converter.js',
-            'public/js/markdown-toggle.js',
-            'public/js/markdown-init.js'
-        ];
-    } else {
-        // GLPI 10.x uses direct css/js folders
-        $PLUGIN_HOOKS['add_css']['memarkdown'] = 'css/markdown.css';
-        $PLUGIN_HOOKS['add_javascript']['memarkdown'] = [
-            'js/markdown-converter.js',
-            'js/markdown-toggle.js',
-            'js/markdown-init.js'
-        ];
-    }
-    
+    // CSS/JS assets are registered via Bootstrap -> Assets::register().
+
     // Use more robust hooks for GLPI 11 compatibility
     if (version_compare(GLPI_VERSION, '11.0.0', '>=')) {
         // GLPI 11+ hooks
@@ -83,19 +72,7 @@ function plugin_init_memarkdown()
  */
 function plugin_version_memarkdown()
 {
-    return [
-        'name'           => 'Minimal Effort Markdown',
-        'version'        => PLUGIN_MEMARKDOWN_VERSION,
-        'author'         => 'HellrazorX64',
-        'license'        => 'MIT',
-        'homepage'       => 'https://github.com/hellrazorx64/memarkdown',
-        'requirements'   => [
-            'glpi' => [
-                'min' => PLUGIN_MEMARKDOWN_MIN_GLPI,
-                'max' => PLUGIN_MEMARKDOWN_MAX_GLPI,
-            ]
-        ]
-    ];
+    return \GlpiMarkdownPlus\Core\PluginInfo::version();
 }
 
 /**
@@ -103,14 +80,7 @@ function plugin_version_memarkdown()
  */
 function plugin_memarkdown_check_prerequisites()
 {
-    if (version_compare(GLPI_VERSION, PLUGIN_MEMARKDOWN_MIN_GLPI, 'lt')
-        || version_compare(GLPI_VERSION, PLUGIN_MEMARKDOWN_MAX_GLPI, 'ge')) {
-        if (method_exists('Plugin', 'messageIncompatible')) {
-            echo Plugin::messageIncompatible('core', PLUGIN_MEMARKDOWN_MIN_GLPI, PLUGIN_MEMARKDOWN_MAX_GLPI);
-        }
-        return false;
-    }
-    return true;
+    return \GlpiMarkdownPlus\Core\PluginInfo::checkPrerequisites();
 }
 
 /**
@@ -119,14 +89,7 @@ function plugin_memarkdown_check_prerequisites()
  */
 function plugin_memarkdown_check_config($verbose = false)
 {
-    if (true) { // Your configuration check
-        return true;
-    }
-
-    if ($verbose) {
-        echo __('Installed / not configured', 'memarkdown');
-    }
-    return false;
+    return \GlpiMarkdownPlus\Core\PluginInfo::checkConfig($verbose);
 }
 
 /**
@@ -524,4 +487,4 @@ function plugin_memarkdown_inject_toggle_ui_v11($params)
 {
     // Use the same enhanced script as the regular version
     return plugin_memarkdown_inject_toggle_ui($params);
-} 
+}
