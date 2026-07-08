@@ -14,6 +14,8 @@
 define('PLUGIN_MEMARKDOWN_VERSION', '1.1.0');
 define('PLUGIN_MEMARKDOWN_MIN_GLPI', '10.0.0');
 define('PLUGIN_MEMARKDOWN_MAX_GLPI', '12.0.0');
+require_once __DIR__ . '/src/Core/Bootstrap.php';
+require_once __DIR__ . '/src/Hooks/Assets.php';
 
 /**
  * Init the hooks of the plugins - Needed
@@ -21,6 +23,8 @@ define('PLUGIN_MEMARKDOWN_MAX_GLPI', '12.0.0');
 function plugin_init_memarkdown()
 {
     global $PLUGIN_HOOKS;
+
+    \GlpiMarkdownPlus\Core\Bootstrap::init();
 
     $PLUGIN_HOOKS['csrf_compliant']['memarkdown'] = true;
     
