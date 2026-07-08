@@ -8,13 +8,18 @@
  * ---------------------------------------------------------------------
  */
 
-namespace GlpiMarkdownPlus;
+namespace GlpiMarkdownPlus\Engine;
 
-require_once __DIR__ . '/../lib/Parsedown.php';
+use GlpiMarkdownPlus\Contracts\ParserInterface;
 
-class ParsedownAdapter
+require_once __DIR__ . '/../../lib/Parsedown.php';
+
+class ParsedownAdapter implements ParserInterface
 {
-    public static function parse(string $markdown): string
+    /**
+     * Convert Markdown to HTML.
+     */
+    public function parse(string $markdown): string
     {
         $parsedown = new \Parsedown();
 
