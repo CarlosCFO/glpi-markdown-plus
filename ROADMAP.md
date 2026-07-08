@@ -19,3 +19,6 @@ v0.6
 
 v1.0
 [ ] Stable Release
+
+v1.1
+[ ] Markdown em outros itemtypes do GLPI (Ticket, ITILFollowup, ITILSolution, Problem, Change...), não só Base de Conhecimento — ver CLAUDE.md "Próximo objetivo (pós v0.4)"

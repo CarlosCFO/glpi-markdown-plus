@@ -34,7 +34,7 @@ O `src/` já existe, mas por muito tempo foi código morto: o plugin rodava 100%
 
 &#x20;  - Feito: `markdown-init.js` (`js/` + `public/js/`) agora é o bootstrapper único, com a lógica ex-blob, chamando `initMarkdownToggle()` de `markdown-toggle.js`. O fallback divergente antigo do `markdown-init.js` foi descartado. `markdown-converter.js` (morto, "Obsidian") foi removido dos dois diretórios e do registro de assets. `setup.php` perdeu os hooks `post\_item\_form`/`post\_show\_item`/`post\_show\_form` + variantes `\_v11` + `inject\_toggle\_ui\*` (490 → 188 linhas).
 
-&#x20;  - \*\*Pendente\*\*: validação manual num GLPI real (ver `docs/manual-test-plan.md`) antes de considerar o passo fechado — nenhuma mudança de comportamento em runtime é dada como certa sem isso (regra de Governança abaixo).
+&#x20;  - \*\*Validado\*\* manualmente em GLPI 10.x real (servidor 10.11.39.117) em 2026-07-08 — ver `docs/manual-test-plan.md`. GLPI 11.x ainda não testado (item 6 do roteiro), mas não bloqueia o fechamento do passo.
 
 3\. \[ ] \*\*Rotear conversão\*\* por `Engine\\MarkdownEngine` (+ `Engine\\ParsedownAdapter`); deletar `plugin\_memarkdown\_to\_html` e `plugin\_memarkdown\_format\_for\_glpi`.
 
@@ -43,6 +43,26 @@ O `src/` já existe, mas por muito tempo foi código morto: o plugin rodava 100%
 5\. \[ ] \*\*Criar `Core\\Installer`\*\*; delegar `install`/`uninstall`.
 
 6\. \[ ] \*\*Decidir `Extensions\\ChecklistExtension`\*\*: plugar no pipeline ou arquivar. Aviso: o regex atual troca `- \[ ]` por um caractere cru, quebrando a semântica de task list do GFM (Epic 3).
+
+
+
+\## Próximo objetivo (pós v0.4): markdown em outros itemtypes do GLPI
+
+Hoje o plugin só funciona no campo `answer` do `KnowbaseItem`: os seletores em `markdown-toggle.js` são fixos (`textarea[name="answer"]` e variantes) e os hooks PHP (`pre\_item\_add`/`pre\_item\_update`, mais os que existiam em `post\_item\_form`/`post\_show\_item`/`post\_show\_form` antes do passo 2) só eram registrados para `KnowbaseItem`. Isso é assim \*\*desde o commit inicial\*\* do fork upstream (HellrazorX64) — nunca funcionou em `Ticket`, `ITILFollowup`, `ITILSolution`, `Problem`, `Change` etc., apesar do `README.md` prometer "text fields in the knowledge base and other text areas" desde sempre. É dívida de documentação otimista herdada do upstream, \*\*não\*\* uma feature que existiu e quebrou.
+
+
+
+Meta real do projeto (levantada em 2026-07-08): markdown mode disponível em todas as caixas de texto rico do GLPI, não só na Base de Conhecimento.
+
+
+
+Isso \*\*não\*\* faz parte do escopo do decouple v0.4 (que é reorganização interna, sem features novas) — só deve começar depois que os passos 1–6 acima fecharem, para não misturar refactor com feature nova (regra de atomicidade da Governança). Quando chegar a hora, os passos 3/4 do decouple (`Engine\\MarkdownEngine` e `Hooks\\` como classes) já deixam o terreno mais fácil para:
+
+&#x20;  - Generalizar os seletores de `markdown-toggle.js` (hoje fixos em `name="answer"`).
+
+&#x20;  - Generalizar o registro de hooks por itemtype (hoje hardcoded para `KnowbaseItem`).
+
+&#x20;  - Decidir, itemtype a itemtype (`Ticket`, `ITILFollowup`, `ITILSolution`, `Problem`, `Change`, `Project`...), qual entra primeiro.
 
 
 
