@@ -30,11 +30,11 @@ O `src/` já existe, mas por muito tempo foi código morto: o plugin rodava 100%
 
 1\. \[x] \*\*Fundação\*\* — autoloader PSR-4; `plugin\_version`/`check\_\*` delegam a `Core\\PluginInfo`; fix do namespace de `Hooks\\Assets`; registro de assets só em `Assets::register()`; versão `0.4.0-dev`.
 
-2\. \[ ] \*\*Extrair o blob de JS\*\* do `setup.php` (`plugin\_memarkdown\_inject\_toggle\_ui`, \~215 linhas) para um asset registrado.
+2\. \[x] \*\*Extrair o blob de JS\*\* do `setup.php` (`plugin\_memarkdown\_inject\_toggle\_ui`, \~215 linhas) para um asset registrado.
 
-&#x20;  - \*\*CUIDADO — não é copy-paste.\*\* Hoje há \*\*três\*\* inicializadores competindo: `markdown-toggle.js` (define `initMarkdownToggle`, passivo), `markdown-init.js` (IIFE com fallback divergente que cria um \*\*segundo\*\* `.markdown-toggle-container`), e o blob inline. Além disso `markdown-converter.js` (classe `MarkdownConverter`, "Obsidian") está \*\*morto\*\* — ninguém chama `window.markdownConverter`.
+&#x20;  - Feito: `markdown-init.js` (`js/` + `public/js/`) agora é o bootstrapper único, com a lógica ex-blob, chamando `initMarkdownToggle()` de `markdown-toggle.js`. O fallback divergente antigo do `markdown-init.js` foi descartado. `markdown-converter.js` (morto, "Obsidian") foi removido dos dois diretórios e do registro de assets. `setup.php` perdeu os hooks `post\_item\_form`/`post\_show\_item`/`post\_show\_form` + variantes `\_v11` + `inject\_toggle\_ui\*` (490 → 188 linhas).
 
-&#x20;  - Eleger UM bootstrapper, aposentar a duplicação. Isso remove os hooks `post\_item\_form`/`post\_show\_item`/`post\_show\_form` + variantes `\_v11` + `inject\_toggle\_ui\*`.
+&#x20;  - \*\*Pendente\*\*: validação manual num GLPI real (ver `docs/manual-test-plan.md`) antes de considerar o passo fechado — nenhuma mudança de comportamento em runtime é dada como certa sem isso (regra de Governança abaixo).
 
 3\. \[ ] \*\*Rotear conversão\*\* por `Engine\\MarkdownEngine` (+ `Engine\\ParsedownAdapter`); deletar `plugin\_memarkdown\_to\_html` e `plugin\_memarkdown\_format\_for\_glpi`.
 
@@ -85,4 +85,6 @@ O `src/` já existe, mas por muito tempo foi código morto: o plugin rodava 100%
 \- Toggle "Markdown Mode" aparece num formulário de KnowbaseItem; CSS/JS carregam.
 
 \- Criar/editar um KB em markdown -> converte para HTML no GLPI.
+
+\- Roteiro detalhado passo a passo: `docs/manual-test-plan.md` (mantido atualizado por passo do decouple v0.4).
 

@@ -33,7 +33,6 @@ class Assets
             $PLUGIN_HOOKS['add_css']['memarkdown'] = 'public/css/markdown.css';
 
             $PLUGIN_HOOKS['add_javascript']['memarkdown'] = [
-                'public/js/markdown-converter.js',
                 'public/js/markdown-toggle.js',
                 'public/js/markdown-init.js',
             ];
@@ -43,7 +42,6 @@ class Assets
             $PLUGIN_HOOKS['add_css']['memarkdown'] = 'css/markdown.css';
 
             $PLUGIN_HOOKS['add_javascript']['memarkdown'] = [
-                'js/markdown-converter.js',
                 'js/markdown-toggle.js',
                 'js/markdown-init.js',
             ];
